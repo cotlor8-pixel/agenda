@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Agenda Semestre II</title>
+<style>
+:root{
+  --bg:#f7f5ef; --ink:#2f3a33; --muted:#7b8a7e; --card:#ffffff; --line:#e3e7df;
+  --accent:#f4a58a; --accent2:#bfe3d0; --warn:#f6c177; --danger:#e58b8b;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Inter,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); padding-bottom:86px;
+}
+/* fondo decorativo */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:
+    radial-gradient(circle at 8% 10%, #fdf0e6 0 90px, transparent 91px),
+    radial-gradient(circle at 92% 14%, #eef7f1 0 110px, transparent 111px),
+    radial-gradient(circle at 5% 92%, #eaf4fb 0 120px, transparent 121px),
+    radial-gradient(circle at 96% 88%, #fdf3e9 0 100px, transparent 101px);
+  opacity:.9;
+}
+header{
+  position:sticky; top:0; z-index:40; backdrop-filter:blur(10px);
+  background:linear-gradient(180deg,rgba(247,245,239,.96),rgba(247,245,239,.82));
+  border-bottom:1px solid var(--line); padding:12px 14px 10px;
+}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.18rem;margin:0;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+h1 .em{font-size:1.35rem}
+.sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+.iconbtn{
+  border:1px solid var(--line); background:#fff; color:var(--ink);
+  border-radius:12px; padding:8px 10px; font-size:1rem; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.iconbtn:active{transform:scale(.96)}
+/* nav */
+nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:50;
+  display:grid; grid-template-columns:repeat(4,1fr);
+  background:#fff; border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -6px 20px rgba(0,0,0,.04);
+}
+nav button{
+  border:0; background:transparent; color:var(--muted); font-size:.68rem;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  padding:7px 2px; border-radius:12px; cursor:pointer; font-weight:600;
+}
+nav button .ico{font-size:1.2rem; line-height:1}
+nav button.active{color:#1f6f52; background:#eef7f1}
+/* layout */
+main{max-width:1100px;margin:0 auto;padding:12px}
+.view{display:none;animation:fade .18s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 2px 12px}
+.section-head h2{margin:0;font-size:1.02rem;display:flex;gap:8px;align-items:center}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;
+  background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--muted)
+}
+/* WEEK */
+.week-wrap{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:12px; overflow-x:auto;
+}
+.week-grid{
+  display:grid; grid-template-columns:64px repeat(5,minmax(140px,1fr)); gap:8px; min-width:820px;
+}
+.week-grid .head{
+  font-size:.8rem; font-weight:800; letter-spacing:.4px; text-align:center;
+  padding:6px 4px; color:#42544a;
+}
+.week-grid .head.today{color:#1f6f52}
+.time-label{
+  font-size:.68rem; color:var(--muted); font-weight:700; text-align:right;
+  padding-right:6px; padding-top:4px; line-height:1.15;
+}
+.slot{
+  border:1px dashed #dfe5dc; border-radius:12px; min-height:66px; background:#fcfbf8;
+}
+.slot.today{background:#f3fbf6;border-color:#cfe9da}
+.block{
+  border-radius:12px; padding:8px 9px; min-height:66px; display:flex; flex-direction:column;
+  justify-content:space-between; cursor:pointer; border:1px solid rgba(0,0,0,.05);
+  box-shadow:0 2px 8px rgba(0,0,0,.04); position:relative; overflow:hidden;
+}
+.block:active{transform:scale(.985)}
+.block .m{
+  font-size:.72rem; font-weight:800; line-height:1.15; letter-spacing:.2px;
+  text-transform:uppercase;
+}
+.block .t{font-size:.62rem; color:#3f4d44; opacity:.85; font-weight:600; margin-top:4px}
+.block .room{
+  position:absolute; top:6px; right:7px; font-size:.6rem; font-weight:800;
+  background:rgba(255,255,255,.7); border-radius:999px; padding:1px 6px;
+}
+.block.reminder-dot::after{
+  content:""; position:absolute; bottom:6px; right:7px; width:7px; height:7px; border-radius:50%;
+  background:var(--danger); box-shadow:0 0 0 2px #fff;
+}
+/* lista de hoy */
+.today-card{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.today-card .dot{width:10px;height:34px;border-radius:6px;flex:0 0 auto}
+.today-card .info{flex:1;min-width:0}
+.today-card .info b{display:block;font-size:.86rem}
+.today-card .info span{font-size:.72rem;color:var(--muted)}
+.today-card .go{font-size:1.1rem;color:var(--muted)}
+/* CARDS & FORMS */
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 8px;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.7rem;font-weight:700;color:var(--muted)}
+input,select,textarea{
+  width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 10px;
+  font:inherit; font-size:.85rem; background:#fdfcf9; color:var(--ink);
+}
+textarea{min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #cdebd9;outline-offset:1px;background:#fff}
+.btn{
+  border:0; border-radius:12px; padding:10px 14px; font-weight:800; font-size:.82rem;
+  background:#1f6f52; color:#fff; cursor:pointer; display:inline-flex;align-items:center;gap:6px;
+}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#f6c177;color:#3c2a07}
+.btn.danger{background:#fbe3e3;color:#8a2f2f;border:1px solid #f3c9c9}
+.btn.small{padding:7px 10px;font-size:.74rem}
+.btn:active{transform:scale(.97)}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* MATERIAS */
+.mat-list{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.mat-list{grid-template-columns:1fr 1fr}}
+.mat-card{
+  border-radius:16px; padding:12px 14px; border:1px solid rgba(0,0,0,.06);
+  display:flex;flex-direction:column;gap:8px; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.04);
+}
+.mat-card .top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.mat-card h4{margin:0;font-size:.92rem}
+.mat-card .meta{font-size:.72rem;color:#3f4d44;opacity:.9;font-weight:600}
+.badge{font-size:.62rem;font-weight:800;background:rgba(255,255,255,.75);padding:3px 8px;border-radius:999px}
+/* TAREAS */
+.task{
+  display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:10px 12px;margin-bottom:8px;
+}
+.task input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:#1f6f52;flex:0 0 auto}
+.task .body{flex:1;min-width:0}
+.task .body b{font-size:.84rem;display:block}
+.task .body .desc{font-size:.74rem;color:#4a5a4f;margin-top:2px;white-space:pre-wrap}
+.task .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:.62rem;font-weight:800;padding:3px 8px;border-radius:999px;background:#f1f5f1;color:#4b5a50;border:1px solid var(--line)}
+.chip.due{background:#fff4e5;border-color:#f3dcbb;color:#8a5a15}
+.chip.over{background:#fde8e8;border-color:#f5c9c9;color:#a13a3a}
+.chip.type{background:#eaf4fb;border-color:#cfe4f2;color:#245a7a}
+.task.done .body b{text-decoration:line-through;color:var(--muted)}
+.task.done{opacity:.65}
+.empty{text-align:center;color:var(--muted);font-size:.8rem;padding:22px 10px;border:1px dashed var(--line);border-radius:14px;background:#fff}
+/* modal */
+.modal-back{
+  position:fixed;inset:0;background:rgba(30,38,33,.45);z-index:100;
+  display:none;align-items:flex-end;justify-content:center;
+}
+.modal-back.open{display:flex}
+.modal{
+  background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto;
+  animation:up .2s ease;
+}
+@media(min-width:720px){
+  .modal-back{align-items:center}
+  .modal{border-radius:20px;}
+}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 12px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.modal-close{margin-left:auto;border:0;background:#f1f5f1;border-radius:10px;width:34px;height:34px;font-size:1rem;cursor:pointer}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:9px;border:2px solid transparent;cursor:pointer}
+.swatch.sel{border-color:#2f3a33;transform:scale(1.08)}
+/* toast */
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+  background:#2f3a33;color:#fff;padding:10px 16px;border-radius:999px;font-size:.78rem;font-weight:700;
+  opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hint{font-size:.68rem;color:var(--muted);line-height:1.35}
+.divider{height:1px;background:var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-row">
+    <div>
+      <h1><span class="em">🚲</span> Agenda Semestre II</h1>
+      <div class="sub" id="subtitle">Lunes a viernes · horario precargado</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="iconbtn" id="btnNotify" title="Activar notificaciones">🔔</button>
+      <button class="iconbtn" id="btnMenu" title="Ajustes">⚙️</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HORARIO ============ -->
+<section class="view active" id="view-horario">
+  <div class="section-head">
+    <h2>🗓️ Horario semanal</h2>
+    <span class="pill" id="todayPill">Hoy</span>
+  </div>
+
+  <div class="week-wrap">
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+
+  <div class="section-head" style="margin-top:16px">
+    <h2>📍 Hoy</h2>
+  </div>
+  <div id="todayList"></div>
+</section>
+
+<!-- ============ MATERIAS ============ -->
+<section class="view" id="view-materias">
+  <div class="section-head">
+    <h2>📚 Materias</h2>
+    <button class="btn small" id="btnNewMat">+ Materia</button>
+  </div>
+  <div class="mat-list" id="matList"></div>
+</section>
+
+<!-- ============ TAREAS ============ -->
+<section class="view" id="view-tareas">
+  <div class="section-head">
+    <h2>📝 Tareas y actividades</h2>
+    <button class="btn small" id="btnNewTask">+ Nueva</button>
+  </div>
+  <div class="grid2" style="margin-bottom:10px">
+    <div class="field">
+      <label>Filtrar por materia</label>
+      <select id="filterMat"><option value="">Todas</option></select>
+    </div>
+    <div class="field">
+      <label>Estado</label>
+      <select id="filterStatus">
+        <option value="pend">Pendientes</option>
+        <option value="all">Todas</option>
+        <option value="done">Completadas</option>
+      </select>
+    </div>
+  </div>
+  <div id="taskList"></div>
+</section>
+
+<!-- ============ RECORDATORIOS ============ -->
+<section class="view" id="view-recordatorios">
+  <div class="section-head">
+    <h2>⏰ Recordatorios</h2>
+    <button class="btn small" id="btnNewRem">+ Recordatorio</button>
+  </div>
+  <div class="card">
+    <h3>🔔 Avisos importantes</h3>
+    <p class="hint">Los recordatorios se organizan por fecha. Los de <b>parcial</b> y <b>entrega</b> se resaltan. Si activas las notificaciones del navegador, te avisaré cuando llegue la hora (con la pestaña abierta).</p>
+  </div>
+  <div id="remList"></div>
+</section>
+
+</main>
+
+<nav>
+  <button class="active" data-view="horario"><span class="ico">🗓️</span>Horario</button>
+  <button data-view="materias"><span class="ico">📚</span>Materias</button>
+  <button data-view="tareas"><span class="ico">📝</span>Tareas</button>
+  <button data-view="recordatorios"><span class="ico">⏰</span>Avisos</button>
+</nav>
+
+<!-- MODAL GENÉRICO -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATOS PRECARGADOS (según tu imagen)
+   ============================================================ */
+const COLORS = {
+  green:  {bg:'#cfe6c9', border:'#b6d8ae', name:'Verde'},
+  purple: {bg:'#ded1f0', border:'#c8b6e6', name:'Morado'},
+  orange: {bg:'#f8c9b3', border:'#f2b296', name:'Naranja'},
+  mint:   {bg:'#c7e8d8', border:'#a9dcc4', name:'Menta'},
+  blue:   {bg:'#c9dff2', border:'#a9cbe8', name:'Azul'},
+  pink:   {bg:'#f6c9d8', border:'#efb0c5', name:'Rosa'},
+  yellow: {bg:'#f7e6b0', border:'#efd892', name:'Amarillo'},
+  gray:   {bg:'#e6e9e4', border:'#d3d8d0', name:'Gris'}
+};
+
+const DEFAULT_SUBJECTS = [
+  {id:'est', name:'Estadística Exploratoria', color:'green',  room:'', teacher:'', notes:''},
+  {id:'mat', name:'Matemática Financiera',    color:'orange', room:'', teacher:'', notes:''},
+  {id:'ing', name:'Inglés II (AC)',           color:'blue',   room:'', teacher:'', notes:''},
+  {id:'alg', name:'Álgebra de Matrices I',    color:'purple', room:'', teacher:'', notes:''},
+  {id:'cal', name:'Cálculo Integral',         color:'mint',   room:'', teacher:'', notes:''},
+  {id:'ant', name:'Antropología',             color:'pink',   room:'', teacher:'', notes:''}
+];
+
+/* Horario de la imagen:
+   LUN: 10-12 Est, 14-16 Mat, 16-18 Ing
+   MAR: 12-14 Alg, 14-16 Cal, 16-18 Ant
+   MIÉ: 14-16 Est, 16-18 Ing
+   JUE: 12-14 Alg, 14-16 Cal, 16-18 Ant
+   VIE: 14-16 Cal, 16-18 Mat
+*/
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const TIMES = ['10:00 - 12:00','12:00 - 14:00','14:00 - 16:00','16:00 - 18:00'];
+
+const DEFAULT_SCHEDULE = [
+  // Lunes
+  {day:0, time:0, subj:'est'},
+  {day:0, time:2, subj:'mat'},
+  {day:0, time:3, subj:'ing'},
+  // Martes
+  {day:1, time:1, subj:'alg'},
+  {day:1, time:2, subj:'cal'},
+  {day:1, time:3, subj:'ant'},
+  // Miércoles
+  {day:2, time:2, subj:'est'},
+  {day:2, time:3, subj:'ing'},
+  // Jueves
+  {day:3, time:1, subj:'alg'},
+  {day:3, time:2, subj:'cal'},
+  {day:3, time:3, subj:'ant'},
+  // Viernes
+  {day:4, time:2, subj:'cal'},
+  {day:4, time:3, subj:'mat'}
+];
+
+/* ============================================================
+   ESTADO / PERSISTENCIA
+   ============================================================ */
+const STORE_KEY = 'agenda_semestre2_v1';
+let state = load();
+
+function defaultState(){
+  return {
+    subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+    schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+    tasks: [],
+    reminders: [],
+    notified: {}
+  };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return defaultState();
+    const s = JSON.parse(raw);
+    if(!s.subjects) return defaultState();
+    return s;
+  }catch(e){ return defaultState(); }
+}
+function save(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+/* utilidades */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => [...document.querySelectorAll(sel)];
+const uid = () => Math.random().toString(36).slice(2,9);
+const esc = s => (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function subjById(id){ return state.subjects.find(s=>s.id===id); }
+function colorOf(id){ const s = subjById(id); return COLORS[s?.color || 'gray']; }
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  return d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+}
+function fmtDateTime(dt){
+  const d = new Date(dt);
+  return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}) + ' · ' +
+         d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+}
+function todayIdx(){
+  const js = new Date().getDay(); // 0 dom
+  if(js>=1 && js<=5) return js-1;
+  return -1; // fin de semana
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+$$('nav button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    $$('nav button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    $$('.view').forEach(v=>v.classList.remove('active'));
+    $('#view-'+b.dataset.view).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(b.dataset.view==='materias') renderMaterias();
+    if(b.dataset.view==='tareas') renderTareas();
+    if(b.dataset.view==='recordatorios') renderReminders();
+  });
+});
+
+/* ============================================================
+   RENDER HORARIO
+   ============================================================ */
+function renderHorario(){
+  const grid = $('#weekGrid');
+  const t = todayIdx();
+  let html = `<div class="time-label"></div>`;
+  DAYS.forEach((d,i)=>{
+    html += `<div class="head ${i===t?'today':''}">${d.toUpperCase()}${i===t?' · HOY':''}</div>`;
+  });
+
+  // recordatorios por día (para punto rojo)
+  const remByDay = {};
+  state.reminders.forEach(r=>{
+    if(!r.date) return;
+    const d = new Date(r.date+'T00:00:00');
+    const idx = (d.getDay()+6)%7;
+    if(idx>=0 && idx<=4) remByDay[idx] = true;
+  });
+
+  TIMES.forEach((tm, ti)=>{
+    const [ini, fin] = tm.split(' - ');
+    html += `<div class="time-label">${ini}<br>–<br>${fin}</div>`;
+    DAYS.forEach((d, di)=>{
+      const blk = state.schedule.find(s=>s.day===di && s.time===ti);
+      if(!blk){
+        html += `<div class="slot ${di===t?'today':''}"></div>`;
+      } else {
+        const s = subjById(blk.subj);
+        const c = COLORS[s?.color || 'gray'];
+        const hasRem = remByDay[di];
+        html += `<div class="block ${hasRem?'reminder-dot':''}" data-day="${di}" data-time="${ti}"
+          style="background:${c.bg};border-color:${c.border}">
+          ${s?.room ? `<span class="room">${esc(s.room)}</span>`:''}
+          <div>
+            <div class="m">${esc(s?.name||'Materia')}</div>
+          </div>
+          <div class="t">${ini} – ${fin}</div>
+        </div>`;
+      }
+    });
+  });
+  grid.innerHTML = html;
+
+  grid.querySelectorAll('.block').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      openBlockEditor(+el.dataset.day, +el.dataset.time);
+    });
+  });
+
+  // día actual pill
+  const tp = $('#todayPill');
+  tp.textContent = t>=0 ? `Hoy: ${DAYS[t]}` : 'Fin de semana';
+
+  // lista de hoy
+  const list = $('#todayList');
+  if(t<0){
+    list.innerHTML = `<div class="empty">Hoy es fin de semana 🌿<br>¡Descansa o adelanta tareas!</div>`;
+  } else {
+    const items = state.schedule.filter(s=>s.day===t).sort((a,b)=>a.time-b.time);
+    if(!items.length){
+      list.innerHTML = `<div class="empty">No hay clases hoy.</div>`;
+    } else {
+      list.innerHTML = items.map(it=>{
+        const s = subjById(it.subj); const c = COLORS[s?.color||'gray'];
+        return `<div class="today-card" data-day="${it.day}" data-time="${it.time}">
+          <div class="dot" style="background:${c.bg}"></div>
+          <div class="info">
+            <b>${esc(s?.name||'Materia')}</b>
+            <span>${TIMES[it.time]} ${s?.room?'· Aula '+esc(s.room):''}</span>
+          </div>
+          <div class="go">›</div>
+        </div>`;
+      }).join('');
+      list.querySelectorAll('.today-card').forEach(el=>{
+        el.addEventListener('click', ()=>openBlockEditor(+el.dataset.day,+el.dataset.time));
+      });
+    }
+  }
+
+  // subtítulo
+  $('#subtitle').textContent = `${DAYS.length} días · ${state.schedule.length} blo
